@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>DeepFake Detector Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+background:#0f172a;
+font-family:Arial;
+color:white;
+margin:0;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:300px 1fr 300px;
+gap:20px;
+padding:20px;
+}
+
+.panel{
+background:#111827;
+border-radius:15px;
+padding:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+.title{
+font-size:22px;
+margin-bottom:15px;
+color:#38bdf8;
+}
+
+.feed-item{
+background:#1e293b;
+padding:10px;
+border-radius:8px;
+margin-bottom:10px;
+}
+
+button{
+background:#ec4899;
+border:none;
+padding:10px 15px;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+border-radius:6px;
+border:none;
+margin-top:10px;
+background:#1e293b;
+color:white;
+}
+
+img{
+width:100%;
+border-radius:10px;
+margin-top:10px;
+}
+
+.result{
+margin-top:15px;
+font-size:18px;
+font-weight:bold;
+}
+
+.real{color:#22c55e;}
+.fake{color:#ef4444;}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!-- LEFT PANEL -->
+
+<div class="panel">
+
+<div class="title">Fake News Feed</div>
+
+<div class="feed-item">New phone charges by smiling</div>
+<div class="feed-item">City levitates for a day</div>
+<div class="feed-item">Vegetables sing at midnight</div>
+<div class="feed-item">Dogs talking in parliament</div>
+
+</div>
+
+<!-- CENTER PANEL -->
+
+<div class="panel">
+
+<div class="title">DeepFake Detector</div>
+
+<form action="/detect-image" method="POST" enctype="multipart/form-data">
+
+<input type="file" name="image">
+
+<button type="submit">Detect</button>
+
+</form>
+
+{% if image %}
+
+<img src="{{ url_for('static', filename='uploads/' + image) }}">
+
+{% endif %}
+
+{% if image_result %}
+
+<div class="result {{image_result|lower}}">
+Prediction: {{image_result}}
+</div>
+
+<p>Confidence: {{confidence}}%</p>
+
+<canvas id="chart"></canvas>
+
+<script>
+
+const real={{confidence}};
+const fake=100-real;
+
+new Chart(document.getElementById("chart"),{
+type:'doughnut',
+data:{
+labels:['Confidence','Other'],
+datasets:[{
+data:[real,fake],
+backgroundColor:['#22c55e','#f97316']
+}]
+}
+});
+
+speak("The image is {{image_result}} with confidence {{confidence}} percent");
+
+</script>
+
+{% endif %}
+
+</div>
+
+<!-- RIGHT PANEL -->
+
+<div class="panel">
+
+<div class="title">Text Detection</div>
+
+<form action="/detect-text" method="POST">
+
+<textarea name="news" placeholder="Enter news text"></textarea>
+
+<button type="submit">Check Text</button>
+
+</form>
+
+{% if text_result %}
+
+<div class="result {{text_result|lower}}">
+Prediction: {{text_result}}
+</div>
+
+<script>
+speak("The text is {{text_result}}");
+</script>
+
+{% endif %}
+
+</div>
+
+</div>
+
+<script>
+
+function speak(message){
+
+const speech=new SpeechSynthesisUtterance(message);
+speech.lang="en-US";
+speech.rate=1;
+
+window.speechSynthesis.speak(speech);
+
+}
+
+</script>
+
+</body>
+
+</html>
